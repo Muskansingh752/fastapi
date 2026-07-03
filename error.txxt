@@ -1,0 +1,63 @@
+ERROR 1:
+
+Method 1: The Standard Loop (Easy to Read)
+This is the most straightforward way to write it. It goes through each patient one by one.
+
+from fastapi import FastAPI
+import json
+
+app = FastAPI()
+
+def load_data():
+    with open("patients.json", "r") as f:
+        return json.load(f)
+
+@app.get("/patient/{patient_id}")
+def view_patient(patient_id: str):
+    data = load_data()  # 'data' is now a List
+    
+    # Loop through every dictionary in the list
+    for patient in data:
+        # Check if this specific patient's ID matches
+        if patient.get("id") == patient_id:
+            return patient 
+            
+    # If the loop finishes without returning, the patient doesn't exist
+    return {"error": "patient not found"}
+
+Method 2: The Generator Expression (Production Level)
+In professional backend engineering, you will often see this written using Python's next() function combined with a generator. It does exactly the same thing as the loop above, but it is cleaner, slightly faster, and takes up fewer lines of code.
+
+@app.get("/patient/{patient_id}")
+def view_patient(patient_id: str):
+    data = load_data()
+    
+    # Find the first patient matching the ID, or return None if not found
+    patient = next((p for p in data if p.get("id") == patient_id), None)
+    
+    if patient:
+        return patient
+        
+    return {"error": "patient not found"}
+
+If JSON is { } (Dictionary): Python finds data instantly using keys. Code is if id in data: return data[id]. (Fastest)
+
+If JSON is [ ] (List): Python must search item-by-item. Code requires a for loop or next() function to check every element. (Slower for large datasets)
+
+ERROR 2:
+
+description="..."
+
+Purpose: Adds human-readable helper text to your API documentation (Swagger UI / /docs).
+
+When to use: Anytime you want to explain a parameter or field to other developers.
+
+Safe for: Everything, including basic data types (str, int, bool).
+
+discriminator="..."
+
+Purpose: An advanced Pydantic tool for Polymorphism. It tells your API how to route complex JSON objects to different models based on a specific key (e.g., routing a payload to a DogModel vs. a CatModel based on a "pet_type" field).
+
+When to use: Only when an endpoint accepts multiple, complex JSON structures (Union types).
+
+DANGER: Never attach this to simple data types like str or int. It will crash your server with a TypeError because simple types don't have multiple structural variants to choose between.
